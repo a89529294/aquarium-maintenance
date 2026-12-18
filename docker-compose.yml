@@ -1,0 +1,64 @@
+# Local dev services for the aquarium app.
+#
+#   docker compose up -d           start everything (data persists)
+#   docker compose down            stop everything (data persists)
+#   docker compose down -v         stop AND wipe the database (destructive)
+#   docker compose logs -f postgres
+#   docker compose ps
+#
+# App env vars live in .env.local — note Compose itself only auto-loads .env,
+# so the ${VAR:-default} fallbacks below are what make this work standalone.
+
+services:
+  postgres:
+    image: postgres:19
+    container_name: aquarium-maintenance
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mysecretpassword}
+      POSTGRES_DB: aquariummaintenance
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d aquariummaintenance"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ── MinIO (future: photo storage) ─────────────────────────────────────
+  # Uncomment when photo upload work starts. MinIO is the local stand-in for
+  # Tigris — both speak S3, so the app talks to it via @aws-sdk/client-s3.
+  # After `docker compose up -d`:
+  #   1. open http://localhost:9001, log in with the root creds below
+  #   2. create a bucket named "aquarium-photos"
+  # Then add to .env.local:
+  #   S3_ENDPOINT=http://localhost:9000
+  #   S3_BUCKET=aquarium-photos
+  #   S3_ACCESS_KEY=minioadmin
+  #   S3_SECRET_KEY=minioadmin
+  # (also uncomment the minio-data volume at the bottom of this file)
+  #
+  # minio:
+  #   image: minio/minio
+  #   container_name: aquarium-minio
+  #   restart: unless-stopped
+  #   command: server /data --console-address ":9001"
+  #   environment:
+  #     MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+  #     MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+  #   ports:
+  #     - "9000:9000"   # S3 API (what the app connects to)
+  #     - "9001:9001"   # web console
+  #   volumes:
+  #     - minio-data:/data
+
+volumes:
+  # `name` reuses the existing seeded volume here AND gives the auto-created
+  # volume the same name on a fresh machine — `docker compose up -d` creates
+  # it if missing, no manual step needed.
+  pgdata:
+    name: aquarium-pgdata
+  # minio-data:
