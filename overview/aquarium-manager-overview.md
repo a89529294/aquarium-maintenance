@@ -1,6 +1,6 @@
 # Aquarium Management System: Project Overview
 
-*Status: planning nearly complete, schema not yet written. The app will be built with TanStack Start and hosted on Fly.io. Development starts locally. Next step is drafting the Drizzle schema and Postgres migration.*
+_Status: planning nearly complete, schema not yet written. The app will be built with TanStack Start and hosted on Fly.io. Development starts locally. Next step is drafting the Drizzle schema and Postgres migration._
 
 ## 1. What this is
 
@@ -13,18 +13,18 @@ A personal web app for managing home aquariums. You organize your setup into **r
 
 ## 2. Tech stack
 
-| Layer | Choice | Notes |
-|---|---|---|
-| Language | TypeScript everywhere | Owner is comfortable with TS |
-| Framework | **TanStack Start** (React, built on Vite) | Full-stack: UI and server code in one project. Server functions replace a separate REST backend. Reached 1.0 in October 2026 |
-| Styling | Tailwind | Responsive, desktop-first |
-| TanStack libraries | Router (comes with Start), Query, Table, Charts | Owner prefers TanStack libraries wherever one fits. Table for the water test table view |
-| Charts | **TanStack Charts** (`@tanstack/charts`) | Stable 1.x, React adapter, typed. Use it for the water test chart |
-| Hosting | **Fly.io Machines** | Start builds to a Node server (`.output/server/index.mjs`). Deployed with `fly.toml` and `fly deploy`; `auto_stop_machines` keeps compute cost near zero between uses |
-| Backend | TanStack Start **server functions** (and server routes where needed) | Typed end to end. Replaces the Hono backend from the earlier plan |
-| Database | Fly **Managed Postgres** (Developer plan) | Accessed through **Drizzle ORM** (`node-postgres`) for typed queries and migrations. $4/mo, pauses when idle, daily backups, up to 5 GB storage |
-| Photo storage | **Tigris** object storage | S3-compatible, accessed through `@aws-sdk/client-s3`. Free tier is 5 GB, 10k writes and 100k reads per month, zero egress fees |
-| Auth | Custom username and password | See section 5 |
+| Layer              | Choice                                                               | Notes                                                                                                                                                                 |
+| ------------------ | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language           | TypeScript everywhere                                                | Owner is comfortable with TS                                                                                                                                          |
+| Framework          | **TanStack Start** (React, built on Vite)                            | Full-stack: UI and server code in one project. Server functions replace a separate REST backend. Reached 1.0 in October 2026                                          |
+| Styling            | Tailwind                                                             | Responsive, desktop-first                                                                                                                                             |
+| TanStack libraries | Router (comes with Start), Query, Table, Charts                      | Owner prefers TanStack libraries wherever one fits. Table for the water test table view                                                                               |
+| Charts             | **TanStack Charts** (`@tanstack/charts`)                             | Stable 1.x, React adapter, typed. Use it for the water test chart                                                                                                     |
+| Hosting            | **Fly.io Machines**                                                  | Start builds to a Node server (`.output/server/index.mjs`). Deployed with `fly.toml` and `fly deploy`; `auto_stop_machines` keeps compute cost near zero between uses |
+| Backend            | TanStack Start **server functions** (and server routes where needed) | Typed end to end. Replaces the Hono backend from the earlier plan                                                                                                     |
+| Database           | Fly **Managed Postgres** (Developer plan)                            | Accessed through **Drizzle ORM** (`node-postgres`) for typed queries and migrations. $4/mo, pauses when idle, daily backups, up to 5 GB storage                       |
+| Photo storage      | **Tigris** object storage                                            | S3-compatible, accessed through `@aws-sdk/client-s3`. Free tier is 5 GB, 10k writes and 100k reads per month, zero egress fees                                        |
+| Auth               | Custom username and password                                         | See section 5                                                                                                                                                         |
 
 One project, one language. Server code reaches Postgres and Tigris through `process.env` (`DATABASE_URL`, S3 endpoint and credentials), set via `fly secrets` in production and `.env` locally. If a native app is built later, see section 12, because server functions are not a public REST API.
 
@@ -43,6 +43,7 @@ One project, one language. Server code reaches Postgres and Tigris through `proc
 7. Log in and out.
 
 ### Not in the MVP
+
 Fish and plant inventory, cleaning reminders, parameter alerts, multiple users, data export, glass cleaning or gravel vacuum tasks, native mobile app.
 
 ## 4. Data model
@@ -50,10 +51,12 @@ Fish and plant inventory, cleaning reminders, parameter alerts, multiple users, 
 All timestamps are stored in **UTC** and converted to local time (Asia/Taipei) for display. Log forms default the date and time to now, and the user can edit them when logging something after the fact.
 
 ### rooms
+
 - `id`
 - `name`
 
 ### tanks
+
 - `id`
 - `room_id` (**nullable**, set to null if the room is deleted)
 - `name`
@@ -63,6 +66,7 @@ All timestamps are stored in **UTC** and converted to local time (Asia/Taipei) f
 - `primary_photo_id` (nullable, points to a photo)
 
 ### photos
+
 - `id`
 - `tank_id` (**nullable**, set to null if the tank is deleted)
 - `object_key` (file key in Tigris)
@@ -70,6 +74,7 @@ All timestamps are stored in **UTC** and converted to local time (Asia/Taipei) f
 - `caption` (optional)
 
 ### water_tests
+
 - `id`
 - `tank_id` (required, rows are deleted when the tank is deleted)
 - `tested_at` (date and time)
@@ -83,6 +88,7 @@ All timestamps are stored in **UTC** and converted to local time (Asia/Taipei) f
 **Every measurement is optional**, so a quick nitrate-only check can be logged without filling in the rest. The pH column is a single value and does not distinguish the high-range pH test. The measurements come from the API freshwater master test kit plus a handheld TDS meter.
 
 ### maintenance_logs
+
 - `id`
 - `tank_id` (required, rows are deleted when the tank is deleted)
 - `performed_at` (date and time)
@@ -92,27 +98,31 @@ All timestamps are stored in **UTC** and converted to local time (Asia/Taipei) f
 A single table with a `type` column, so adding a new task type later (glass cleaning, gravel vacuum) needs no schema change. Water changes record **no** amount or percentage, only when they happened.
 
 ### users
+
 - `id`
 - `username`
 - `password_hash`
 - `created_at`
 
 ### sessions
+
 - `id` (random session ID)
 - `user_id`
 - `expires_at`
 
 ### Derived values (not stored)
+
 - **Last water change:** the most recent `maintenance_logs` row of type `water_change` for the tank.
 - **Last filter cleaned:** the same, for type `filter_clean`.
 - **Latest water parameters:** the most recent `water_tests` row.
 
 ### Deletion rules (decided)
-| When this is deleted | Then |
-|---|---|
-| A **room** | Its tanks are kept. Their `room_id` becomes null and they show under an "Unassigned" group in the UI until moved to another room. |
-| A **tank** | Its **photos are kept**: `photos.tank_id` becomes null and they show under "Unassigned photos", where they can be reassigned to a tank or permanently deleted. Its **water tests and maintenance logs are deleted** with it. |
-| A **photo** | The only action that removes the file from Tigris. Deleting a room or tank never touches Tigris. |
+
+| When this is deleted | Then                                                                                                                                                                                                                         |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A **room**           | Its tanks are kept. Their `room_id` becomes null and they show under an "Unassigned" group in the UI until moved to another room.                                                                                            |
+| A **tank**           | Its **photos are kept**: `photos.tank_id` becomes null and they show under "Unassigned photos", where they can be reassigned to a tank or permanently deleted. Its **water tests and maintenance logs are deleted** with it. |
+| A **photo**          | The only action that removes the file from Tigris. Deleting a room or tank never touches Tigris.                                                                                                                             |
 
 In the database: `ON DELETE SET NULL` for `tanks.room_id` and `photos.tank_id`, and `ON DELETE CASCADE` for `water_tests.tank_id` and `maintenance_logs.tank_id`. Because deleting a tank destroys its history, the UI should ask for confirmation first.
 
@@ -139,6 +149,7 @@ In the database: `ON DELETE SET NULL` for `tanks.room_id` and `photos.tank_id`, 
 - Photos are always uploaded from a tank's page. A photo only becomes unassigned when its tank is deleted (see Deletion rules in section 4).
 
 ### Alternative considered and rejected for now
+
 Uploading originals to Tigris and resizing on delivery with an image proxy (e.g. imgproxy). It keeps originals but adds another service to run, and Tigris itself does no transformations. It can be revisited later.
 
 ## 7. Key server operations
@@ -157,41 +168,43 @@ The chart and the table are two views of the same water test list, so no extra b
 
 ## 8. Decisions log
 
-| Decision | Choice | Why |
-|---|---|---|
-| Database | Fly Managed Postgres | Managed with daily backups and HA for $4/mo, real constraints and `timestamptz`, no ops to babysit |
-| Mobile | Responsive web first | Avoids committing to a native app early |
-| Auth | Custom username and password | Owner preference over hosted auth options |
-| Users | One account | Personal use |
-| Water test fields | pH, ammonia, nitrite, nitrate, TDS, temperature | What the owner actually tests |
-| Temperature unit | Celsius | Owner preference |
-| Scope | Freshwater only | The owner's test kit is freshwater |
-| Editing logs | Water tests and maintenance entries can be edited and deleted | Fixing typos |
-| Maintenance types | Water change, filter clean | Tracked separately |
-| Water change amount | Not recorded | Owner doesn't want the extra field |
-| Log timestamps | Date and time, UTC in storage | Allows multiple tests per day |
-| Room deletion | Tanks are kept, `room_id` set to null | Avoids accidental data loss |
-| Tank deletion | Photos are kept (`tank_id` set to null), water tests and maintenance logs are deleted | Photos are worth keeping, a log with no tank is meaningless |
-| Charts | TanStack Charts | Owner prefers TanStack libraries first |
-| Framework | TanStack Start | Full-stack in one project, fits the TanStack-first preference, deploys as a standard Node server |
-| Backend | Start server functions, no Hono | One less moving part |
-| Hosting | Fly.io Machines via Start | Managed Postgres and Tigris in one place; auto-stopping machines keep a single-user app cheap |
-| Object storage | Tigris | S3-compatible, 5 GB free tier, zero egress fees, same provider as the database |
-| Dev approach | Local first | Postgres and MinIO run in Docker on the developer's machine, no Fly account needed until deploy |
-| Session lifetime | 30 days, extended on use | Common default for a personal app |
-| Native app | Later, web first | Keep logic in plain modules so a REST layer can be added (see section 12) |
-| Photo handling | Resize in browser, store small version only | Simple, fast, cheap |
-| Primary photo | `primary_photo_id` on tank | One primary guaranteed |
-| History view | Both chart and table | Same data, toggle in UI |
+| Decision            | Choice                                                                                | Why                                                                                                |
+| ------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Database            | Fly Managed Postgres                                                                  | Managed with daily backups and HA for $4/mo, real constraints and `timestamptz`, no ops to babysit |
+| Mobile              | Responsive web first                                                                  | Avoids committing to a native app early                                                            |
+| Auth                | Custom username and password                                                          | Owner preference over hosted auth options                                                          |
+| Users               | One account                                                                           | Personal use                                                                                       |
+| Water test fields   | pH, ammonia, nitrite, nitrate, TDS, temperature                                       | What the owner actually tests                                                                      |
+| Temperature unit    | Celsius                                                                               | Owner preference                                                                                   |
+| Scope               | Freshwater only                                                                       | The owner's test kit is freshwater                                                                 |
+| Editing logs        | Water tests and maintenance entries can be edited and deleted                         | Fixing typos                                                                                       |
+| Maintenance types   | Water change, filter clean                                                            | Tracked separately                                                                                 |
+| Water change amount | Not recorded                                                                          | Owner doesn't want the extra field                                                                 |
+| Log timestamps      | Date and time, UTC in storage                                                         | Allows multiple tests per day                                                                      |
+| Room deletion       | Tanks are kept, `room_id` set to null                                                 | Avoids accidental data loss                                                                        |
+| Tank deletion       | Photos are kept (`tank_id` set to null), water tests and maintenance logs are deleted | Photos are worth keeping, a log with no tank is meaningless                                        |
+| Charts              | TanStack Charts                                                                       | Owner prefers TanStack libraries first                                                             |
+| Framework           | TanStack Start                                                                        | Full-stack in one project, fits the TanStack-first preference, deploys as a standard Node server   |
+| Backend             | Start server functions, no Hono                                                       | One less moving part                                                                               |
+| Hosting             | Fly.io Machines via Start                                                             | Managed Postgres and Tigris in one place; auto-stopping machines keep a single-user app cheap      |
+| Object storage      | Tigris                                                                                | S3-compatible, 5 GB free tier, zero egress fees, same provider as the database                     |
+| Dev approach        | Local first                                                                           | Postgres and MinIO run in Docker on the developer's machine, no Fly account needed until deploy    |
+| Session lifetime    | 30 days, extended on use                                                              | Common default for a personal app                                                                  |
+| Native app          | Later, web first                                                                      | Keep logic in plain modules so a REST layer can be added (see section 12)                          |
+| Photo handling      | Resize in browser, store small version only                                           | Simple, fast, cheap                                                                                |
+| Primary photo       | `primary_photo_id` on tank                                                            | One primary guaranteed                                                                             |
+| History view        | Both chart and table                                                                  | Same data, toggle in UI                                                                            |
 
 ## 9. Open questions and next steps
 
 **Immediate next step:** write the Drizzle schema and the first Postgres migration, and the password-seeding script.
 
 **Still undecided:**
+
 - Ordering of rooms and tanks: alphabetical, or manually reorderable? Assumed alphabetical for the MVP.
 
 **To verify when building:**
+
 - `fly.toml` specifics: machine size, `auto_stop_machines`, and how to run Drizzle migrations at deploy time (release command vs. a manual `fly ssh` step).
 - Whether the app stays under the $5 Free plan allowance in practice — the $4 Postgres cluster is the main fixed cost; the app machine should spend most of its time stopped.
 - Start specifics: how to do cookie sessions and middleware, the best way to stream S3 objects through a server route, and the exact Drizzle plus Postgres setup in a Start project. Check the current docs before writing the auth and photo code.
@@ -231,6 +244,7 @@ Everything is built and tested locally first.
 - **Prefer cookies now, but keep room for tokens.** Cookie sessions work great in browsers. A native app is easier with a bearer token, so the auth code should allow a token-based login to be added later without redoing it.
 
 **Porting options, from least to most work:**
+
 1. **PWA:** installable from the browser, no code change. Good first step.
 2. **Capacitor:** wraps the existing web app in a native shell and adds camera and push notifications. Closest to zero rewrite.
 3. **Expo (React Native):** a real native UI. The logic, types and a REST layer carry over, but screens are rewritten. TanStack Charts also lists a React Native adapter, marked experimental.

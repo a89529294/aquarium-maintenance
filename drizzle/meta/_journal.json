@@ -8,6 +8,13 @@
       "when": 1797409538700,
       "tag": "0000_careful_the_leader",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797576725107,
+      "tag": "0001_flashy_maginty",
+      "breakpoints": true
     }
   ]
 }

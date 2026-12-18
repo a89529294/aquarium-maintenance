@@ -27,7 +27,9 @@ export const tanks = pgTable('tanks', {
     onDelete: 'set null',
   }),
   name: text().notNull(),
-  volumeLiters: integer('volume_liters'),
+  lengthCm: integer('length_cm'),
+  widthCm: integer('width_cm'),
+  heightCm: integer('height_cm'),
   setupDate: date('setup_date'),
   notes: text(),
   primaryPhotoId: integer('primary_photo_id').references(
@@ -112,12 +114,15 @@ export const waterTestsRelations = relations(waterTests, ({ one }) => ({
   tank: one(tanks, { fields: [waterTests.tankId], references: [tanks.id] }),
 }))
 
-export const maintenanceLogsRelations = relations(maintenanceLogs, ({ one }) => ({
-  tank: one(tanks, {
-    fields: [maintenanceLogs.tankId],
-    references: [tanks.id],
+export const maintenanceLogsRelations = relations(
+  maintenanceLogs,
+  ({ one }) => ({
+    tank: one(tanks, {
+      fields: [maintenanceLogs.tankId],
+      references: [tanks.id],
+    }),
   }),
-}))
+)
 
 export const usersRelations = relations(users, ({ many }) => ({
   sessions: many(sessions),

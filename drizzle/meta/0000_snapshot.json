@@ -46,12 +46,8 @@
           "name": "maintenance_logs_tank_id_tanks_id_fk",
           "tableFrom": "maintenance_logs",
           "tableTo": "tanks",
-          "columnsFrom": [
-            "tank_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tank_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -104,12 +100,8 @@
           "name": "photos_tank_id_tanks_id_fk",
           "tableFrom": "photos",
           "tableTo": "tanks",
-          "columnsFrom": [
-            "tank_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tank_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -174,12 +166,8 @@
           "name": "sessions_user_id_users_id_fk",
           "tableFrom": "sessions",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -243,12 +231,8 @@
           "name": "tanks_room_id_rooms_id_fk",
           "tableFrom": "tanks",
           "tableTo": "rooms",
-          "columnsFrom": [
-            "room_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["room_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -256,12 +240,8 @@
           "name": "tanks_primary_photo_id_photos_id_fk",
           "tableFrom": "tanks",
           "tableTo": "photos",
-          "columnsFrom": [
-            "primary_photo_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["primary_photo_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -309,9 +289,7 @@
         "users_username_unique": {
           "name": "users_username_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "username"
-          ]
+          "columns": ["username"]
         }
       },
       "policies": {},
@@ -383,12 +361,8 @@
           "name": "water_tests_tank_id_tanks_id_fk",
           "tableFrom": "water_tests",
           "tableTo": "tanks",
-          "columnsFrom": [
-            "tank_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["tank_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -404,10 +378,7 @@
     "public.maintenance_type": {
       "name": "maintenance_type",
       "schema": "public",
-      "values": [
-        "water_change",
-        "filter_clean"
-      ]
+      "values": ["water_change", "filter_clean"]
     }
   },
   "schemas": {},

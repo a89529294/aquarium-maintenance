@@ -19,11 +19,11 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mysecretpassword}
       POSTGRES_DB: aquariummaintenance
     ports:
-      - "5432:5432"
+      - '5432:5432'
     volumes:
       - pgdata:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d aquariummaintenance"]
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d aquariummaintenance']
       interval: 5s
       timeout: 3s
       retries: 10

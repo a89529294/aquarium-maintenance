@@ -1,5 +1,9 @@
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
-import { deleteCookie, getCookie, setCookie } from '@tanstack/react-start/server'
+import {
+  deleteCookie,
+  getCookie,
+  setCookie,
+} from '@tanstack/react-start/server'
 import { eq } from 'drizzle-orm'
 import { db } from '#/db/index.ts'
 import { sessions, users } from '#/db/schema.ts'
@@ -17,7 +21,10 @@ const cookieOptions = {
 } as const
 
 export function setSessionCookie(token: string) {
-  setCookie(SESSION_COOKIE, token, { ...cookieOptions, maxAge: SESSION_MS / 1000 })
+  setCookie(SESSION_COOKIE, token, {
+    ...cookieOptions,
+    maxAge: SESSION_MS / 1000,
+  })
 }
 
 export function clearSessionCookie() {
@@ -42,7 +49,9 @@ export function verifyPassword(password: string, stored: string): boolean {
   // === would short-circuit at the first differing byte, leaking how many
   // leading bytes match via response timing — timingSafeEqual compares all
   // bytes in constant time so nothing leaks.
-  return candidate.length === expected.length && timingSafeEqual(candidate, expected)
+  return (
+    candidate.length === expected.length && timingSafeEqual(candidate, expected)
+  )
 }
 
 // Computed once at startup so user-not-found takes the same time as wrong-password
@@ -75,15 +84,15 @@ export async function getValidSession(token: string) {
   // Sliding renewal: extend when less than half the lifetime remains
   if (row.session.expiresAt.getTime() - now < RENEW_WITHIN_MS) {
     const expiresAt = new Date(now + SESSION_MS)
-    await db
-      .update(sessions)
-      .set({ expiresAt })
-      .where(eq(sessions.id, token))
+    await db.update(sessions).set({ expiresAt }).where(eq(sessions.id, token))
     setSessionCookie(token)
     row.session.expiresAt = expiresAt
   }
 
-  return { session: row.session, user: { id: row.user.id, username: row.user.username } }
+  return {
+    session: row.session,
+    user: { id: row.user.id, username: row.user.username },
+  }
 }
 
 export async function deleteSession(id: string) {

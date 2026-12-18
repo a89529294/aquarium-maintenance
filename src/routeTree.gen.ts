@@ -12,6 +12,15 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedRoomsRouteRouteImport } from './routes/_authenticated/rooms/route'
+import { Route as AuthenticatedTanksRouteRouteImport } from './routes/_authenticated/tanks/route'
+import { Route as AuthenticatedRoomsIndexRouteImport } from './routes/_authenticated/rooms/index'
+import { Route as AuthenticatedRoomsRoomIdRouteImport } from './routes/_authenticated/rooms/$roomId'
+import { Route as AuthenticatedRoomsNewRouteImport } from './routes/_authenticated/rooms/new'
+import { Route as AuthenticatedTanksIndexRouteImport } from './routes/_authenticated/tanks/index'
+import { Route as AuthenticatedTanksNewRouteImport } from './routes/_authenticated/tanks/new'
+import { Route as AuthenticatedTanksTankIdIndexRouteImport } from './routes/_authenticated/tanks/$tankId/index'
+import { Route as AuthenticatedTanksTankIdEditRouteImport } from './routes/_authenticated/tanks/$tankId/edit'
 
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
@@ -27,27 +36,133 @@ const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedRoomsRouteRoute = AuthenticatedRoomsRouteRouteImport.update({
+  id: '/rooms',
+  path: '/rooms',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedTanksRouteRoute = AuthenticatedTanksRouteRouteImport.update({
+  id: '/tanks',
+  path: '/tanks',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedRoomsIndexRoute = AuthenticatedRoomsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedRoomsRouteRoute,
+} as any)
+const AuthenticatedRoomsRoomIdRoute =
+  AuthenticatedRoomsRoomIdRouteImport.update({
+    id: '/$roomId',
+    path: '/$roomId',
+    getParentRoute: () => AuthenticatedRoomsRouteRoute,
+  } as any)
+const AuthenticatedRoomsNewRoute = AuthenticatedRoomsNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => AuthenticatedRoomsRouteRoute,
+} as any)
+const AuthenticatedTanksIndexRoute = AuthenticatedTanksIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedTanksRouteRoute,
+} as any)
+const AuthenticatedTanksNewRoute = AuthenticatedTanksNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => AuthenticatedTanksRouteRoute,
+} as any)
+const AuthenticatedTanksTankIdIndexRoute =
+  AuthenticatedTanksTankIdIndexRouteImport.update({
+    id: '/$tankId/',
+    path: '/$tankId/',
+    getParentRoute: () => AuthenticatedTanksRouteRoute,
+  } as any)
+const AuthenticatedTanksTankIdEditRoute =
+  AuthenticatedTanksTankIdEditRouteImport.update({
+    id: '/$tankId/edit',
+    path: '/$tankId/edit',
+    getParentRoute: () => AuthenticatedTanksRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/login': typeof LoginRoute
+  '/rooms': typeof AuthenticatedRoomsRouteRouteWithChildren
+  '/tanks': typeof AuthenticatedTanksRouteRouteWithChildren
+  '/rooms/$roomId': typeof AuthenticatedRoomsRoomIdRoute
+  '/rooms/new': typeof AuthenticatedRoomsNewRoute
+  '/tanks/new': typeof AuthenticatedTanksNewRoute
+  '/rooms/': typeof AuthenticatedRoomsIndexRoute
+  '/tanks/': typeof AuthenticatedTanksIndexRoute
+  '/tanks/$tankId/edit': typeof AuthenticatedTanksTankIdEditRoute
+  '/tanks/$tankId/': typeof AuthenticatedTanksTankIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/': typeof AuthenticatedIndexRoute
+  '/rooms/$roomId': typeof AuthenticatedRoomsRoomIdRoute
+  '/rooms/new': typeof AuthenticatedRoomsNewRoute
+  '/tanks/new': typeof AuthenticatedTanksNewRoute
+  '/rooms': typeof AuthenticatedRoomsIndexRoute
+  '/tanks': typeof AuthenticatedTanksIndexRoute
+  '/tanks/$tankId/edit': typeof AuthenticatedTanksTankIdEditRoute
+  '/tanks/$tankId': typeof AuthenticatedTanksTankIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/login': typeof LoginRoute
+  '/_authenticated/rooms': typeof AuthenticatedRoomsRouteRouteWithChildren
+  '/_authenticated/tanks': typeof AuthenticatedTanksRouteRouteWithChildren
   '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/_authenticated/rooms/$roomId': typeof AuthenticatedRoomsRoomIdRoute
+  '/_authenticated/rooms/new': typeof AuthenticatedRoomsNewRoute
+  '/_authenticated/tanks/new': typeof AuthenticatedTanksNewRoute
+  '/_authenticated/rooms/': typeof AuthenticatedRoomsIndexRoute
+  '/_authenticated/tanks/': typeof AuthenticatedTanksIndexRoute
+  '/_authenticated/tanks/$tankId/edit': typeof AuthenticatedTanksTankIdEditRoute
+  '/_authenticated/tanks/$tankId/': typeof AuthenticatedTanksTankIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/rooms'
+    | '/tanks'
+    | '/rooms/$roomId'
+    | '/rooms/new'
+    | '/tanks/new'
+    | '/rooms/'
+    | '/tanks/'
+    | '/tanks/$tankId/edit'
+    | '/tanks/$tankId/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/'
-  id: '__root__' | '/_authenticated' | '/login' | '/_authenticated/'
+  to:
+    | '/login'
+    | '/'
+    | '/rooms/$roomId'
+    | '/rooms/new'
+    | '/tanks/new'
+    | '/rooms'
+    | '/tanks'
+    | '/tanks/$tankId/edit'
+    | '/tanks/$tankId'
+  id:
+    | '__root__'
+    | '/_authenticated'
+    | '/login'
+    | '/_authenticated/rooms'
+    | '/_authenticated/tanks'
+    | '/_authenticated/'
+    | '/_authenticated/rooms/$roomId'
+    | '/_authenticated/rooms/new'
+    | '/_authenticated/tanks/new'
+    | '/_authenticated/rooms/'
+    | '/_authenticated/tanks/'
+    | '/_authenticated/tanks/$tankId/edit'
+    | '/_authenticated/tanks/$tankId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -78,14 +193,119 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/rooms': {
+      id: '/_authenticated/rooms'
+      path: '/rooms'
+      fullPath: '/rooms'
+      preLoaderRoute: typeof AuthenticatedRoomsRouteRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/tanks': {
+      id: '/_authenticated/tanks'
+      path: '/tanks'
+      fullPath: '/tanks'
+      preLoaderRoute: typeof AuthenticatedTanksRouteRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/rooms/': {
+      id: '/_authenticated/rooms/'
+      path: '/'
+      fullPath: '/rooms/'
+      preLoaderRoute: typeof AuthenticatedRoomsIndexRouteImport
+      parentRoute: typeof AuthenticatedRoomsRouteRoute
+    }
+    '/_authenticated/rooms/$roomId': {
+      id: '/_authenticated/rooms/$roomId'
+      path: '/$roomId'
+      fullPath: '/rooms/$roomId'
+      preLoaderRoute: typeof AuthenticatedRoomsRoomIdRouteImport
+      parentRoute: typeof AuthenticatedRoomsRouteRoute
+    }
+    '/_authenticated/rooms/new': {
+      id: '/_authenticated/rooms/new'
+      path: '/new'
+      fullPath: '/rooms/new'
+      preLoaderRoute: typeof AuthenticatedRoomsNewRouteImport
+      parentRoute: typeof AuthenticatedRoomsRouteRoute
+    }
+    '/_authenticated/tanks/': {
+      id: '/_authenticated/tanks/'
+      path: '/'
+      fullPath: '/tanks/'
+      preLoaderRoute: typeof AuthenticatedTanksIndexRouteImport
+      parentRoute: typeof AuthenticatedTanksRouteRoute
+    }
+    '/_authenticated/tanks/new': {
+      id: '/_authenticated/tanks/new'
+      path: '/new'
+      fullPath: '/tanks/new'
+      preLoaderRoute: typeof AuthenticatedTanksNewRouteImport
+      parentRoute: typeof AuthenticatedTanksRouteRoute
+    }
+    '/_authenticated/tanks/$tankId/': {
+      id: '/_authenticated/tanks/$tankId/'
+      path: '/$tankId'
+      fullPath: '/tanks/$tankId/'
+      preLoaderRoute: typeof AuthenticatedTanksTankIdIndexRouteImport
+      parentRoute: typeof AuthenticatedTanksRouteRoute
+    }
+    '/_authenticated/tanks/$tankId/edit': {
+      id: '/_authenticated/tanks/$tankId/edit'
+      path: '/$tankId/edit'
+      fullPath: '/tanks/$tankId/edit'
+      preLoaderRoute: typeof AuthenticatedTanksTankIdEditRouteImport
+      parentRoute: typeof AuthenticatedTanksRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRoomsRouteRouteChildren {
+  AuthenticatedRoomsRoomIdRoute: typeof AuthenticatedRoomsRoomIdRoute
+  AuthenticatedRoomsNewRoute: typeof AuthenticatedRoomsNewRoute
+  AuthenticatedRoomsIndexRoute: typeof AuthenticatedRoomsIndexRoute
+}
+
+const AuthenticatedRoomsRouteRouteChildren: AuthenticatedRoomsRouteRouteChildren =
+  {
+    AuthenticatedRoomsRoomIdRoute: AuthenticatedRoomsRoomIdRoute,
+    AuthenticatedRoomsNewRoute: AuthenticatedRoomsNewRoute,
+    AuthenticatedRoomsIndexRoute: AuthenticatedRoomsIndexRoute,
+  }
+
+const AuthenticatedRoomsRouteRouteWithChildren =
+  AuthenticatedRoomsRouteRoute._addFileChildren(
+    AuthenticatedRoomsRouteRouteChildren,
+  )
+
+interface AuthenticatedTanksRouteRouteChildren {
+  AuthenticatedTanksNewRoute: typeof AuthenticatedTanksNewRoute
+  AuthenticatedTanksIndexRoute: typeof AuthenticatedTanksIndexRoute
+  AuthenticatedTanksTankIdEditRoute: typeof AuthenticatedTanksTankIdEditRoute
+  AuthenticatedTanksTankIdIndexRoute: typeof AuthenticatedTanksTankIdIndexRoute
+}
+
+const AuthenticatedTanksRouteRouteChildren: AuthenticatedTanksRouteRouteChildren =
+  {
+    AuthenticatedTanksNewRoute: AuthenticatedTanksNewRoute,
+    AuthenticatedTanksIndexRoute: AuthenticatedTanksIndexRoute,
+    AuthenticatedTanksTankIdEditRoute: AuthenticatedTanksTankIdEditRoute,
+    AuthenticatedTanksTankIdIndexRoute: AuthenticatedTanksTankIdIndexRoute,
+  }
+
+const AuthenticatedTanksRouteRouteWithChildren =
+  AuthenticatedTanksRouteRoute._addFileChildren(
+    AuthenticatedTanksRouteRouteChildren,
+  )
+
 interface AuthenticatedRouteChildren {
+  AuthenticatedRoomsRouteRoute: typeof AuthenticatedRoomsRouteRouteWithChildren
+  AuthenticatedTanksRouteRoute: typeof AuthenticatedTanksRouteRouteWithChildren
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedRoomsRouteRoute: AuthenticatedRoomsRouteRouteWithChildren,
+  AuthenticatedTanksRouteRoute: AuthenticatedTanksRouteRouteWithChildren,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
 }
 
@@ -102,10 +322,11 @@ export const routeTree = rootRouteImport
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }
